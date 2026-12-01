@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegisterCustomerUseCase.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hexagonal</a> &gt; <a href="index.source.html" class="el_package">com.example.hexagonal.application.use_cases</a> &gt; <span class="el_source">RegisterCustomerUseCase.java</span></div><h1>RegisterCustomerUseCase.java</h1><pre class="source lang-java linenums">package com.example.hexagonal.application.use_cases;
+
+import com.example.hexagonal.application.domain.Customer;
+import com.example.hexagonal.application.domain.CustomerRegistrationException;
+import com.example.hexagonal.application.ports.inbound.RegisterCustomer;
+import com.example.hexagonal.application.ports.outbound.AddressLookup;
+import com.example.hexagonal.application.ports.outbound.CustomerRepository;
+
+import static com.example.hexagonal.application.domain.CustomerRegistrationException.Code.DUPLICATE_CPF;
+
+public class RegisterCustomerUseCase implements RegisterCustomer {
+    private final CustomerRepository repository;
+    private final AddressLookup lookup;
+
+<span class="fc" id="L15">    public RegisterCustomerUseCase(CustomerRepository repository, AddressLookup lookup) {</span>
+<span class="fc" id="L16">        this.repository = repository;</span>
+<span class="fc" id="L17">        this.lookup = lookup;</span>
+<span class="fc" id="L18">    }</span>
+
+    @Override
+    public Customer register(String name, String cpf, String zipCode) {
+<span class="fc" id="L22">        Customer.validateName(name);</span>
+<span class="fc" id="L23">        String normalizedCpf = Customer.normalizeCpf(cpf);</span>
+<span class="fc" id="L24">        String normalizedZip = Customer.normalizeZipCode(zipCode);</span>
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        if (repository.existsByCpf(normalizedCpf)) {</span>
+<span class="fc" id="L26">            throw new CustomerRegistrationException(DUPLICATE_CPF, &quot;CPF já está em uso&quot;);</span>
+        }
+<span class="fc" id="L28">        return repository.save(new Customer(null, name, normalizedCpf, normalizedZip,</span>
+<span class="fc" id="L29">                lookup.findByZipCode(normalizedZip)));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

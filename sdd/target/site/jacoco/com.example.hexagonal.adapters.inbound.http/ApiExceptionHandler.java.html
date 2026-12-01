@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ApiExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">hexagonal</a> &gt; <a href="index.source.html" class="el_package">com.example.hexagonal.adapters.inbound.http</a> &gt; <span class="el_source">ApiExceptionHandler.java</span></div><h1>ApiExceptionHandler.java</h1><pre class="source lang-java linenums">package com.example.hexagonal.adapters.inbound.http;
+
+import com.example.hexagonal.application.domain.CustomerRegistrationException;
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+<span class="fc" id="L13">public class ApiExceptionHandler {</span>
+    @Schema(name = &quot;Error&quot;)
+<span class="fc" id="L15">    public record ErrorResponse(@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String code,</span>
+                                @Schema(requiredMode = Schema.RequiredMode.REQUIRED) String message) {
+    }
+
+    @ExceptionHandler(CustomerRegistrationException.class)
+    ResponseEntity&lt;ErrorResponse&gt; registrationError(CustomerRegistrationException exception) {
+<span class="fc bfc" id="L21" title="All 7 branches covered.">        HttpStatus status = switch (exception.code()) {</span>
+<span class="fc" id="L22">            case INVALID_NAME, INVALID_CPF, INVALID_ZIP_CODE -&gt; HttpStatus.BAD_REQUEST;</span>
+<span class="fc" id="L23">            case ADDRESS_NOT_FOUND -&gt; HttpStatus.NOT_FOUND;</span>
+<span class="fc" id="L24">            case DUPLICATE_CPF -&gt; HttpStatus.CONFLICT;</span>
+<span class="fc" id="L25">            case INCOMPLETE_ADDRESS -&gt; HttpStatus.UNPROCESSABLE_ENTITY;</span>
+<span class="fc" id="L26">            case INVALID_SERVICE_RESPONSE -&gt; HttpStatus.BAD_GATEWAY;</span>
+<span class="fc" id="L27">            case SERVICE_UNAVAILABLE, PERSISTENCE_UNAVAILABLE -&gt; HttpStatus.SERVICE_UNAVAILABLE;</span>
+<span class="fc" id="L28">            case SERVICE_TIMEOUT -&gt; HttpStatus.GATEWAY_TIMEOUT;</span>
+        };
+<span class="fc" id="L30">        return ResponseEntity.status(status).body(new ErrorResponse(exception.code().name(), exception.getMessage()));</span>
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity&lt;ErrorResponse&gt; invalidRequest(MethodArgumentNotValidException exception) {
+<span class="fc" id="L35">        String field = exception.getBindingResult().getFieldErrors().getFirst().getField();</span>
+<span class="pc bpc" id="L36" title="1 of 4 branches missed.">        ErrorResponse error = switch (field) {</span>
+<span class="fc" id="L37">            case &quot;name&quot; -&gt; new ErrorResponse(&quot;INVALID_NAME&quot;, &quot;Nome inválido&quot;);</span>
+<span class="fc" id="L38">            case &quot;cpf&quot; -&gt; new ErrorResponse(&quot;INVALID_CPF&quot;, &quot;CPF inválido&quot;);</span>
+<span class="fc" id="L39">            case &quot;zipCode&quot; -&gt; new ErrorResponse(&quot;INVALID_ZIP_CODE&quot;, &quot;Endereço não encontrado&quot;);</span>
+<span class="pc" id="L40">            default -&gt; new ErrorResponse(&quot;INVALID_REQUEST&quot;, &quot;Requisição inválida&quot;);</span>
+        };
+<span class="fc" id="L42">        return ResponseEntity.badRequest().body(error);</span>
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity&lt;ErrorResponse&gt; malformedRequest(HttpMessageNotReadableException exception) {
+<span class="fc" id="L47">        return ResponseEntity.badRequest().body(new ErrorResponse(&quot;INVALID_REQUEST&quot;, &quot;Requisição inválida&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

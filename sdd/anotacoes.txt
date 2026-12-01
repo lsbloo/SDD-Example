@@ -1,0 +1,71 @@
+SDD = Spec-Driven-Development
+
+É uma metodologia a qual primeiro é feito as especificações do nosso projeto
+e essas especificações que orienta como deve ser feito o desenvolvimento.
+
+Entrega um documento rico para IA, e a partir disto a IA gera o código.
+
+Especificação:
+É a fonte da verdade, é um artefato estruturado escrito na linguagem natural,
+que expressa a funcionalidade do software e serve como guia para a implementação.
+
+
+Níveis de implementação
+
+1 - Spec First = Especificação em primeiro lugar.
+2 - Spec Anchored = Especificação Ancorada
+3 - Spec as Source = Especificação como fonte.
+
+Worfkflow
+
+Specify
+ -> Validação (Verificar se esta tudo dentro dos conformes
+
+Plan
+ -> Validação (Validar o plano de desenvolvimento, se esta tudo certo)
+
+Implement
+ -> Segue os requisitos, e os planos de validação
+ -> Validação
+
+Validate
+ -> O código realmente atende a especificação?
+
+
+Ferramenta Spec-Kit
+ferramenta do GitHub a qual disponibiliza estrutura de prompt de IA para
+desenvolvimento orientado a SDD
+
+Workflow do Spec-Kit
+
+Constitution - Regras de Imutaveis da especificação
+ -> Arquitetura da aplicação
+ -> Principios imutaveis, irrevogaveis
+
+Specify -
+  Clarify (Ajusta e esclarece gaps de especificação)
+
+
+Plan - (Planos de especificaçao)
+	- Contratos de API
+       - Arquitetura
+       - etc
+
+Tasks - Quebra o Plan em pequenas tarefas.
+  - Analyze (Analisa todos os artefatos gerados)
+
+Implement - Implementacao das tasks.
+
+
+Vantagens x Desvantagens 
+Vantagens
+  -> Informações compartilhadas
+  -> Documentação abrangente
+  -> Reduz trabalho tardio
+  -> Funciona bem com IA
+
+Desvantagens
+  -> Muito trabalho em features pequenas
+  -> Falsa sensação de entendimento
+  -> Spec desatualizadas
+  

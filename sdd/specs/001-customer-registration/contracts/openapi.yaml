@@ -1,0 +1,127 @@
+openapi: 3.0.3
+info:
+  title: Cadastro de clientes
+  version: 1.0.0
+  description: Cadastro com endereço consultado por CEP.
+paths:
+  /customers:
+    post:
+      operationId: registerCustomer
+      summary: Cadastra um cliente com endereço obtido pelo CEP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerRequest'
+            example:
+              name: Maria Silva
+              cpf: '123.456.789-09'
+              zipCode: '01310-100'
+      responses:
+        '201':
+          description: Cliente cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+              example:
+                name: Maria Silva
+                cpf: '12345678909'
+                zipCode: '01310100'
+                address:
+                  street: Rua Hexagonal
+                  city: Uberlândia
+                  state: Minas Gerais
+        '400':
+          description: Nome ou CPF inválido, CEP malformado ou corpo inválido. CEP malformado informa que o endereço não foi encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: CEP não encontrado pelo serviço de endereços.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: CPF já cadastrado, inclusive em caso de concorrência.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Serviço encontrou o CEP, mas retornou endereço incompleto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: Resposta inesperada ou inválida do serviço de endereços.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Serviço de endereços ou persistência indisponível.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '504':
+          description: Consulta ao serviço de endereços excedeu 2 segundos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    CustomerRequest:
+      type: object
+      required: [name, cpf, zipCode]
+      properties:
+        name:
+          type: string
+          description: Nome não vazio.
+        cpf:
+          type: string
+          description: CPF válido, com ou sem máscara.
+        zipCode:
+          type: string
+          description: CEP de oito dígitos, com ou sem hífen.
+    CustomerResponse:
+      type: object
+      required: [name, cpf, zipCode, address]
+      properties:
+        name:
+          type: string
+        cpf:
+          type: string
+          pattern: '^[0-9]{11}$'
+        zipCode:
+          type: string
+          pattern: '^[0-9]{8}$'
+        address:
+          $ref: '#/components/schemas/Address'
+    Address:
+      type: object
+      required: [street, city, state]
+      properties:
+        street:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+          description: Nome completo do estado, conforme o serviço.
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Código estável do erro.
+        message:
+          type: string
+          description: Mensagem de erro para o usuário.

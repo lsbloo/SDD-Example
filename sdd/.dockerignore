@@ -1,0 +1,13 @@
+.git/
+.dockerignore
+Dockerfile*
+target/
+build/
+.gradle/
+*.class
+*.jar
+*.log*
+.env*
+.idea/
+.vscode/
+coverage/
